@@ -1,0 +1,77 @@
+{
+    "version": "0.2",
+    "language": "en,de-de",
+    "dictionaries": [
+        "Custom Words (English)"
+    ],
+    "dictionaryDefinitions": [
+        {
+            "name": "Custom Words (English)",
+            "path": "./custom-words.en.txt",
+            "addWords": true
+        },
+        {
+            "name": "Custom Words (German)",
+            "path": "./custom-words.de.txt",
+            "addWords": true
+        }
+    ],
+    "overrides": [
+        {
+            "filename": "de.json",
+            "language": "de-de",
+            "dictionaries": [
+                "Custom Words (German)"
+            ]
+        },
+        {
+            "filename": [
+                "**/*.yaml",
+                "**/*.yml"
+            ],
+            "dictionaries": [
+                "Custom Words (English)",
+                "Custom Words (German)"
+            ]
+        }
+    ],
+    "words": [
+        "apexcharts",
+        "Aqara",
+        "automations",
+        "chartdata",
+        "Easee",
+        "ehvucdqv",
+        "elif",
+        "endfor",
+        "grey",
+        "Hobbyroom",
+        "hotwater",
+        "ikea",
+        "isoformat",
+        "Meross",
+        "modbus",
+        "networkingcat",
+        "rejectattr",
+        "Reolink",
+        "rgba",
+        "selectattr",
+        "standbytime",
+        "stepline",
+        "styrbar",
+        "Styrbar",
+        "subview",
+        "Subviews",
+        "tado",
+        "Tado",
+        "tibberprices",
+        "timedelta",
+        "wallbox",
+        "Wallbox",
+        "Weishaupt",
+        "wifi",
+        "xaxis",
+        "yaxis",
+        "Zigbee"
+    ]
+}

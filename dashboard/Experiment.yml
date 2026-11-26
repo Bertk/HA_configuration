@@ -2461,20 +2461,42 @@ views:
               columns: 12
               rows: 2
           - type: entity
+            entity: switch.kuche_kuhlschrank_schalter
+            grid_options:
+              columns: 12
+              rows: 2
+      - type: grid
+        cards:
+          - type: heading
+            heading_style: title
+            heading: Kaffemaschine
+          - type: entity
             entity: switch.kuche_kaffeemaschine_schalter
             grid_options:
               columns: 12
               rows: 2
+          - type: entities
+            entities:
+              - entity: sensor.kuche_kaffeemaschine_leistung
+              - entity: sensor.kuche_kaffeemaschine_spannung
+              - entity: sensor.kuche_kaffeemaschine_stromstarke
+              - entity: sensor.kuche_kaffeemaschine_summe_verbraucht
+      - type: grid
+        cards:
+          - type: heading
+            heading_style: title
+            heading: Wasserkocher
           - type: entity
             entity: switch.kuche_wasserkocher_schalter_2
             grid_options:
               columns: 12
               rows: 2
-          - type: entity
-            entity: switch.kuche_kuhlschrank_schalter
-            grid_options:
-              columns: 12
-              rows: 2
+          - type: entities
+            entities:
+              - entity: sensor.kuche_wasserkocher_leistung
+              - entity: sensor.kuche_wasserkocher_spannung
+              - entity: sensor.kuche_wasserkocher_stromstarke
+              - entity: sensor.kuche_wasserkocher_summe_verbraucht
       - type: grid
         cards:
           - type: heading

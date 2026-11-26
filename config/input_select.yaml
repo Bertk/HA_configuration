@@ -15,5 +15,6 @@ sax_a_leistungsgrenzwert_laden:
   initial: "3500"
   options:
     - "3500"
+    - "2500"
     - "0"
   icon: mdi:battery-arrow-down-outline
