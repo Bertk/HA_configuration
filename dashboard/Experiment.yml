@@ -85,6 +85,9 @@ views:
                 name: Außentemperatur (WP Sensor)
                 entity: sensor.wh_system_aussentemperatur
               - type: tile
+                name: Luft Ansaugtemperatur (WP Sensor)
+                entity: sensor.wh_system_luftansaugtemperatur
+              - type: tile
                 icon: mdi:water-circle
                 name: Absolute Luftfeuchtigkeit Fürth
                 features_position: bottom
@@ -116,180 +119,13 @@ views:
             heading: Strompreis Prognose
             heading_style: title
             icon: mdi:currency-eur
-          - type: custom:apexcharts-card
-            update_interval: 5m
-            header:
-              show: true
-              title: Preisphasen Tagesverlauf - Heute
-              show_states: false
-            apex_config:
-              chart:
-                animations:
-                  enabled: false
-                toolbar:
-                  show: true
-                  tools:
-                    zoom: true
-                    pan: true
-                zoom:
-                  enabled: true
-              stroke:
-                curve: stepline
-              fill:
-                type: gradient
-                opacity: 0.45
-                gradient:
-                  shade: light
-                  type: vertical
-                  shadeIntensity: 0.2
-                  opacityFrom:
-                    - 0.5
-                    - 0.7
-                    - 0.7
-                    - 0.7
-                    - 0.7
-                    - 0.7
-                  opacityTo: 0.25
-                  stops:
-                    - 50
-                    - 100
-              dataLabels:
-                enabled: false
-              legend:
-                show: false
-                position: bottom
-                horizontalAlign: center
-              grid:
-                show: true
-                borderColor: rgba(144, 164, 174, 0.35)
-                strokeDashArray: 0
-                xaxis:
-                  lines:
-                    show: false
-                yaxis:
-                  lines:
-                    show: true
-              markers:
-                size: 0
-                hover:
-                  size: 3
-                colors: '#ff0000'
-                fillOpacity: 0.5
-                strokeWidth: 5
-                strokeColors: '#ff0000'
-                strokeOpacity: 0.15
-                showNullDataPoints: false
-              tooltip:
-                enabled: true
-                shared: true
-                enabledOnSeries:
-                  - 1
-                  - 2
-                  - 3
-                marker:
-                  show: false
-                x:
-                  show: false
-            yaxis:
-              - id: price
-                apex_config:
-                  title:
-                    text: ct/kWh
-              - id: highlight
-                min: 0
-                max: 1
-                show: false
-                opposite: true
-                apex_config:
-                  forceNiceScale: true
-                  tickAmount: 4
-            now:
-              show: true
-              color: '#8e24aa'
-              label: 🕒 LIVE
-            all_series_config:
-              float_precision: 2
-            series:
-              - entity: sensor.berthome_mindestpreis_heute
-                name: ▼ Bestpreis-Zeitraum
-                type: area
-                color: rgba(46, 204, 113, 0.05)
-                yaxis_id: highlight
-                show:
-                  legend_value: false
-                  in_header: false
-                  in_legend: false
-                data_generator: >-
-                  const response = await hass.callWS({ type: 'call_service',
-                  domain: 'tibber_prices', service: 'get_chartdata',
-                  return_response: true, service_data: { entry_id:
-                  '01KPJ8R984EMBKPCRCWSNEKY8V', day: ['today'], period_filter:
-                  'best_price', resolution: 'interval', output_format:
-                  'array_of_arrays', insert_nulls: 'segments', subunit_currency:
-                  true } }); const originalData = response.response.data; return
-                  originalData.map((point, i) => { const result = [point[0],
-                  point[1] === null ? null : 1]; result.originalPrice =
-                  point[1]; return result; });
-                stroke_width: 0
-              - entity: sensor.berthome_mindestpreis_heute
-                name: Niedrig
-                type: area
-                color: '#2ecc71'
-                yaxis_id: price
-                show:
-                  legend_value: false
-                  in_header: raw
-                  in_legend: false
-                data_generator: >-
-                  const response = await hass.callWS({ type: 'call_service',
-                  domain: 'tibber_prices', service: 'get_chartdata',
-                  return_response: true, service_data: { entry_id:
-                  '01KPJ8R984EMBKPCRCWSNEKY8V', day: ['today'],
-                  rating_level_filter: ['LOW'], resolution: 'interval',
-                  output_format: 'array_of_arrays', insert_nulls: 'segments',
-                  subunit_currency: true, connect_segments: true } }); return
-                  response.response.data;
-                stroke_width: 1.5
-              - entity: sensor.berthome_preis_heute
-                name: Normal
-                type: area
-                color: '#f1c40f'
-                yaxis_id: price
-                show:
-                  legend_value: false
-                  in_header: false
-                  in_legend: false
-                data_generator: >-
-                  const response = await hass.callWS({ type: 'call_service',
-                  domain: 'tibber_prices', service: 'get_chartdata',
-                  return_response: true, service_data: { entry_id:
-                  '01KPJ8R984EMBKPCRCWSNEKY8V', day: ['today'],
-                  rating_level_filter: ['NORMAL'], resolution: 'interval',
-                  output_format: 'array_of_arrays', insert_nulls: 'segments',
-                  subunit_currency: true, connect_segments: true } }); return
-                  response.response.data;
-                stroke_width: 1.5
-              - entity: sensor.berthome_hochstpreis_heute
-                name: Hoch
-                type: area
-                color: '#e74c3c'
-                yaxis_id: price
-                show:
-                  legend_value: false
-                  in_header: raw
-                  in_legend: false
-                data_generator: >-
-                  const response = await hass.callWS({ type: 'call_service',
-                  domain: 'tibber_prices', service: 'get_chartdata',
-                  return_response: true, service_data: { entry_id:
-                  '01KPJ8R984EMBKPCRCWSNEKY8V', day: ['today'],
-                  rating_level_filter: ['HIGH'], resolution: 'interval',
-                  output_format: 'array_of_arrays', insert_nulls: 'segments',
-                  subunit_currency: true, connect_segments: true } }); return
-                  response.response.data;
-                stroke_width: 1.5
-            span:
-              start: day
+          - type: custom:tibber-prices-chart-card
+            device_id: 23b8cdd2c830ec69cb7ad78c583465e9
+            views:
+              - outlook
+              - today
+              - tomorrow
+              - two_days
           - type: custom:tibber-prices-now-card
             device_id: 23b8cdd2c830ec69cb7ad78c583465e9
             style: clock
@@ -325,6 +161,13 @@ views:
             grid_options:
               columns: 12
               rows: 1
+          - type: tile
+            entity: input_number.strompreis_batterie_laden
+            vertical: false
+            features_position: bottom
+            grid_options:
+              rows: 1
+              columns: 12
           - type: tile
             entity: input_number.strompreis_speicher_export
             grid_options:
@@ -1682,7 +1525,6 @@ views:
           exclude:
             - entity_id: sensor.warmeleistung
             - entity_id: sensor.wh_warmepumpe_warmeleistung
-            - entity_id: sensor.poweropti_wattage_current
             - entity_id: sensor.solar_eigenverbrauch_watt_v2
             - entity_id: sensor.sax_battery_a_smartmeter
             - entity_id: sensor.pv_leistung_in_watt

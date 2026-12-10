@@ -974,6 +974,9 @@
       - condition: numeric_state
         entity_id: sensor.sax_bms_combined_soc
         above: 90
+      - condition: template
+        value_template: '{{ now().month not in [11, 12, 1, 2] }}'
+        alias: 'Not for months: Nov, Dec, Jan, Feb '
       sequence:
       - action: input_select.select_option
         metadata: {}
@@ -990,15 +993,111 @@
       - condition: trigger
         id:
         - Charging-condition
-      - condition: template
-        value_template: "{{ state_attr('binary_sensor.berthome_bestpreis_zeitraum',\n
-          \         'volatility') != 'low' }}"
+      - condition: switch.is_off
+        target:
+          entity_id: switch.sax_bms_grid_charging_switch
+        options:
+          behavior: any
+          for:
+            hours: 0
+            minutes: 1
+            seconds: 0
+      - condition: and
+        conditions:
+        - condition: state
+          entity_id: binary_sensor.berthome_bestpreis_zeitraum
+          state:
+          - 'on'
+        - condition: template
+          value_template: "{{  state_attr('binary_sensor.berthome_bestpreis_zeitraum',\n
+            \         'volatility') == 'low' }}"
+          alias: ' volatility == low (green)  ( moderate == blue, high == orange,
+            very_high == red)'
+        alias: Strom Bestpreis
       - condition: numeric_state
         entity_id: sensor.sax_bms_combined_soc
-        below: number.sax_bms_max_soc_for_charging
+        below: 60
       - condition: numeric_state
         entity_id: sensor.berthome_stunden_preis_aktuell
-        below: input_number.strompreis_heizung_aus
+        below: input_number.strompreis_batterie_laden
+      sequence:
+      - action: switch.turn_on
+        metadata: {}
+        target:
+          entity_id: switch.sax_bms_grid_charging_switch
+        data: {}
+        enabled: false
+      alias: Strompreis günstig (Laden Starten)
+    - conditions:
+      - condition: trigger
+        id:
+        - Charging-condition
+      - condition: switch.is_on
+        target:
+          entity_id: switch.sax_bms_grid_charging_switch
+        options:
+          behavior: any
+          for:
+            hours: 0
+            minutes: 1
+            seconds: 0
+      - condition: or
+        conditions:
+        - condition: power.is_value
+          target:
+            entity_id: sensor.sax_bms_ac_power_total
+          options:
+            behavior: any
+            for:
+              hours: 0
+              minutes: 1
+              seconds: 0
+            threshold:
+              type: above
+              value:
+                active_choice: number
+                unit_of_measurement: W
+                number: -500
+        - condition: battery.is_level
+          target:
+            entity_id: sensor.sax_bms_combined_soc
+          options:
+            threshold:
+              type: above
+              value:
+                active_choice: entity
+                entity: number.sax_bms_max_soc_for_charging
+            for:
+              hours: 0
+              minutes: 0
+              seconds: 10
+          alias: 'Batteriestand == max. SOC '
+      sequence:
+      - action: switch.turn_on
+        metadata: {}
+        target:
+          entity_id: switch.sax_bms_pv_charging_switch
+        data: {}
+      alias: Strompreis günstig (Laden Beenden)
+    - conditions:
+      - condition: trigger
+        id:
+        - Charging-condition
+      - condition: and
+        conditions:
+        - condition: state
+          entity_id: binary_sensor.berthome_bestpreis_zeitraum
+          state:
+          - 'on'
+        - condition: template
+          value_template: "{{ state_attr('binary_sensor.berthome_bestpreis_zeitraum',\n
+            \         'volatility') != 'low' }}"
+      - condition: numeric_state
+        entity_id: sensor.sax_bms_combined_soc
+        below: 80
+      - condition: numeric_state
+        entity_id: sensor.berthome_stunden_preis_aktuell
+        below: input_number.strompreis_batterie_laden
       sequence:
       - action: notify.bert_devices
         metadata: {}
@@ -1010,7 +1109,7 @@
         data:
           message: SAX-Speicher günstig laden (Bestpreis).
           title: Stromspeicher
-      alias: Strompreis günstig
+      alias: Strompreis günstig (Nachricht)
   mode: single
 - id: '1728049706106'
   alias: Sax_a monitor Entladeleistung
@@ -1207,7 +1306,7 @@
           entity_id: input_select.sax_a_leistungsgrenzwert_entladen
         data:
           option: '0'
-      alias: Min SOC unterschritten => 0W
+      alias: Min SOC unterschritten => 0W power
     - conditions:
       - condition: trigger
         id:
@@ -1222,7 +1321,7 @@
           entity_id: input_select.sax_a_leistungsgrenzwert_entladen
         data:
           option: '0'
-      alias: Max. SOC überschritten => 0W
+      alias: Max. SOC überschritten => 0W power
     - conditions:
       - condition: trigger
         id:
@@ -1243,6 +1342,7 @@
         target:
           entity_id: switch.sax_bms_grid_charging_switch
         data: {}
+        enabled: false
       alias: Max. SOC überschritten => Grid Charging aus
     - conditions:
       - condition: trigger
@@ -1261,7 +1361,7 @@
           option: '0'
         target:
           entity_id: input_select.sax_a_leistungsgrenzwert_entladen
-      alias: Strompreis billig => 0W
+      alias: Strompreis billig => 0W power
     - conditions:
       - condition: trigger
         id:
@@ -1283,9 +1383,10 @@
         target:
           entity_id: input_select.sax_a_leistungsgrenzwert_entladen
         data:
-          option: "{% if is_state('sensor.berthome_aktuelles_preisniveau','expensive')
-            or  is_state('sensor.berthome_aktuelles_preisniveau','very_expensive')
-            %}\n1000\n {% else %}\n250\n{% endif %}"
+          option: "{% if (is_state('sensor.berthome_aktuelles_preisniveau','expensive')
+            or  is_state('sensor.berthome_aktuelles_preisniveau','very_expensive'))
+            and (now().month not in [11, 12, 1, 2]) %}\n1000\n {% else %}\n250\n{%
+            endif %}"
       alias: SOC < 40% => 250W (Strom teuer => 1000W)
     - conditions:
       - condition: trigger
@@ -1295,6 +1396,9 @@
         - Strompreis-teuer
       - condition: and
         conditions:
+        - condition: template
+          value_template: '{{ now().month not in [11, 12, 1, 2] }}'
+          alias: 'Not for months: Nov, Dec, Jan, Feb'
         - condition: numeric_state
           entity_id: sensor.sax_bms_combined_soc
           below: 60
@@ -1323,6 +1427,9 @@
         - Strompreis-teuer
       - condition: and
         conditions:
+        - condition: template
+          value_template: '{{ now().month not in [11, 12, 1, 2] }}'
+          alias: 'Not for months: Nov, Dec, Jan, Feb'
         - condition: numeric_state
           entity_id: sensor.sax_bms_combined_soc
           below: 75
@@ -1345,6 +1452,9 @@
         - Strompreis-teuer
       - condition: and
         conditions:
+        - condition: template
+          value_template: '{{ now().month not in [11, 12, 1, 2] }}'
+          alias: 'Not for months: Nov, Dec, Jan, Feb'
         - condition: numeric_state
           entity_id: sensor.sax_bms_combined_soc
           above: 75
@@ -1546,19 +1656,24 @@
   - trigger: state
     entity_id: sensor.berthome_aktueller_strompreis
     alias: Strompreis Update
-    id: generated-NXil
+    id: Strompreis-Update
   - trigger: numeric_state
     entity_id:
     - sensor.wh_system_aussentemperatur
-    above: 0
+    above: -1.5
     id: Über-Null-Grad
-    alias: Über 0 Grad Celsius
+    alias: Über -1.5° Celsius
   - trigger: numeric_state
     entity_id:
     - sensor.wh_system_aussentemperatur
-    below: 0
+    below: -1.5
     id: Unter-Null-Grad
-    alias: 'Unter 0 Grad Celsius '
+    alias: 'Unter -1.5° Celsius '
+  - trigger: template
+    value_template: this.attributes.last_triggered is none or this.attributes.last_triggered
+      < today_at() }}
+    id: Täglich
+    alias: Jeden Tag einmal
   conditions: []
   actions:
   - choose:
@@ -1566,9 +1681,9 @@
       conditions:
       - condition: trigger
         id:
-        - generated-NXil
         - Every-15-minutes
         - Über-Null-Grad
+        - Strompreis-Update
       - condition: state
         entity_id: select.wh_system_systembetriebsart
         state:
@@ -1586,7 +1701,7 @@
             - very_cheap
           - condition: numeric_state
             entity_id: sensor.wh_system_aussentemperatur
-            below: 0
+            below: -1.5
           - condition: numeric_state
             entity_id: sensor.berthome_aktueller_strompreis
             below: sensor.berthome_preis_heute
@@ -1613,9 +1728,9 @@
       conditions:
       - condition: trigger
         id:
-        - generated-NXil
         - Every-15-minutes
         - Unter-Null-Grad
+        - Strompreis-Update
       - condition: state
         entity_id: select.wh_system_systembetriebsart
         state:
@@ -1632,7 +1747,7 @@
           enabled: false
         - condition: numeric_state
           entity_id: sensor.wh_system_aussentemperatur
-          below: 0
+          below: -1.5
         - condition: and
           conditions:
           - condition: numeric_state
@@ -1650,6 +1765,25 @@
         target:
           entity_id:
           - select.wh_system_systembetriebsart
+    - conditions:
+      - condition: not
+        conditions:
+        - condition: state
+          entity_id: select.wh_system_systembetriebsart
+          state:
+          - sys_operationmode_summer
+      - condition: template
+        value_template: '{{ now().month not in [11, 12, 1, 2] }}'
+        alias: 'Not for months: Nov, Dec, Jan, Feb'
+      sequence:
+      - action: select.select_option
+        metadata: {}
+        data:
+          option: sys_operationmode_summer
+        target:
+          entity_id:
+          - select.wh_system_systembetriebsart
+      alias: Sommerbetrieb
   trace:
     stored_traces: 100
   mode: single
@@ -1756,4 +1890,65 @@
   - target:
       entity_id: counter.sax_resets
     action: counter.increment
+  mode: single
+- id: '1796890531882'
+  alias: Batterie - Plan Günstigste Start Zeit
+  description: Findet den günstigsten Zeitrahmen zum Batterie Laden
+  triggers:
+  - trigger: time_pattern
+    hours: '20'
+    minutes: '00'
+    seconds: '00'
+    id: zeitpunkt_planung
+  conditions: []
+  actions:
+  - data:
+      duration: 02:30:00
+      search_start_time: '22:00:00'
+      search_end_time: 06:00:00
+      search_end_day_offset: 1
+    response_variable: result
+    action: tibber_prices.find_cheapest_block
+  - if:
+    - condition: template
+      value_template: '{{ result.window_found }}'
+    then:
+    - target:
+        entity_id: input_datetime.batterie_laden_start
+      data:
+        datetime: '{{ result.window.start }}'
+      action: input_datetime.set_datetime
+    - data:
+        title: "\U0001F37D️ Batterie Landen Plan"
+        message: 'Start at {{ result.window.start | as_datetime | as_local | as_timestamp
+          | timestamp_custom(''%H:%M'') }}. Ø Preis: {{ result.window.price_mean |
+          round(1) }} {{ result.price_unit }}
+
+          '
+      action: persistent_notification.create
+  mode: single
+- id: '1796890833933'
+  alias: Batterie - Start at Planned Time
+  description: Batterie Laden ab Zeitpunkt
+  triggers:
+  - trigger: time
+    at: input_datetime.batterie_laden_start
+    id: geplanter_zeitpunkt
+  conditions:
+  - condition: numeric_state
+    entity_id: sensor.sax_bms_combined_soc
+    below: 60
+  - condition: switch.is_off
+    target:
+      entity_id: switch.sax_bms_grid_charging_switch
+    options:
+      behavior: any
+      for: 00:00:00
+  - condition: numeric_state
+    entity_id: sensor.berthome_stunden_preis_aktuell
+    below: input_number.strompreis_batterie_laden
+  actions:
+  - target:
+      entity_id: switch.sax_bms_grid_charging_switch
+    action: switch.turn_on
   mode: single
