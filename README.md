@@ -50,10 +50,9 @@ Experiment
 - Device and pump controls
 - Subviews for garden, garage, hobby room, and more
 
-## Integrations
+## Integrations (HA)
 
 - Modbus: SAX battery control and monitoring (experimental branch:  [support-sun-spec](https://github.com/Bertk/sax_battery_ha/tree/support-sun-spec))
-- REST: Tibber electricity price API
 - Generic Thermostat: Infrared heating automation
 - Binary Sensors: Night mode, leak detection
 
@@ -94,7 +93,7 @@ This dashboard provides an overview of various views for configurations and devi
 
 ## Devices and HA integrations
 
-### Custom integration installed using HACS
+### Custom integration installed using Marketplace
 
 |integration|comment|
 |---|:---:|
@@ -102,19 +101,22 @@ This dashboard provides an overview of various views for configurations and devi
 |[Deutscher Wetterdienst](https://github.com/FL550/dwd_weather)||
 |[DWD Pollenflug](https://github.com/mampfes/hacs_dwd_pollenflug)||
 |[Easee EV charger](https://github.com/nordicopen/easee_hass)||
-|[HACS](https://github.com/hacs/integration)||
 |[Meross LAN](https://github.com/krahabb/meross_lan)||
-|[RadonEye RD200](https://github.com/jdeath/rd200v2)||
+|[rd200v2](https://github.com/jdeath/rd200v2)||
 |[SAX Power Home battery management](https://github.com/matfroh/sax_battery_ha)||
 |[Solarman](https://github.com/StephanJoubert/home_assistant_solarman)||
-|[Tibber Prices custom integration for Home Assistant](https://github.com/jpawlowski/hass.tibber_prices)||
-|[Weishaupt Wärmepumpe](https://github.com/OStrama/weishaupt_modbus)||
+|[Tibber Prices & Planning](https://github.com/jpawlowski/hass.tibber_prices)||
+|[Weishaupt WBB](https://github.com/OStrama/weishaupt_modbus)||
 
 |cards name|comment|
 |---|:---:|
 |[Weather Chart Card](https://github.com/mlamberts78/weather-chart-card)||
 |[mini-graph-card](https://github.com/kalkih/mini-graph-card)||
 |[card-mod 3](https://github.com/thomasloven/lovelace-card-mod)||
+|[auto-entities](https://github.com/thomasloven/lovelace-auto-entities)||
+|[Power Flow Card Plus](https://github.com/flixlix/power-flow-card-plus)||
+|[Horizon Card](https://github.com/rejuvenate/lovelace-horizon-card)||
+|[DWD Pollenprognos Card](https://github.com/bhuebschen/dwd-pollenprognos-card)||
 
 ### HA integrations
 
