@@ -1,0 +1,43 @@
+automation:
+    # This automation was replaces by blueprint from https://jpawlowski.github.io/hass.tibber_prices/user/automation-examples
+    # Prerequisite: Create an input_datetime helper named input_number.strompreis_batterie_laden (type: Currency and time - ct/kWh).
+    - alias: Strompreis günstig (Laden Starten)
+      trigger: time_pattern
+      minutes: /15
+      id: Charging-condition
+      enabled: true
+      conditions:
+        - condition: switch.is_off
+          target:
+            entity_id: switch.sax_bms_grid_charging_switch
+          options:
+            behavior: any
+            for:
+              hours: 0
+              minutes: 1
+              seconds: 0
+        - condition: and
+          conditions:
+            - condition: state
+              entity_id: binary_sensor.<yourhome>_bestpreis_zeitraum
+              state:
+                - 'on'
+            - condition: template
+              value_template: |-
+                {{  state_attr('binary_sensor.<yourhome>_bestpreis_zeitraum',
+                          'volatility') == 'low' }}
+              alias: ' volatility == low (green)  ( moderate == blue, high == orange, very_high == red)'
+          alias: Strom Bestpreis
+        - condition: numeric_state
+          entity_id: sensor.sax_bms_combined_soc
+          below: 60
+        - condition: numeric_state
+          entity_id: sensor.<yourhome>_stunden_preis_aktuell
+          below: input_number.strompreis_batterie_laden
+      sequence:
+        - action: switch.turn_on
+          metadata: {}
+          target:
+            entity_id: switch.sax_bms_grid_charging_switch
+          data: {}
+

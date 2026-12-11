@@ -1,0 +1,36 @@
+automation:
+    # Notification for cheap electricity price (Bestpreis) below limit defined with 
+    # Prerequisite: Create an input_datetime helper named input_number.strompreis_batterie_laden (type: Currency and time - ct/kWh).
+    - alias: Strompreis günstig (Nachricht)
+      trigger: time_pattern
+      minutes: /15
+      id: Charging-condition
+      enabled: true
+      conditions:
+        - condition: and
+          conditions:
+            - condition: state
+              entity_id: binary_sensor.<yourhome>_bestpreis_zeitraum
+              state:
+                - 'on'
+            - condition: template
+              value_template: |-
+                {{ state_attr('binary_sensor.<yourhome>_bestpreis_zeitraum',
+                          'volatility') != 'low' }}
+        - condition: numeric_state
+          entity_id: sensor.sax_bms_combined_soc
+          below: 70
+        - condition: numeric_state
+          entity_id: sensor.<yourhome>_stunden_preis_aktuell
+          below: input_number.strompreis_batterie_laden
+      sequence:
+        - action: notify.<device_group>_devices
+          metadata: {}
+          data:
+            message: SAX-Speicher günstig laden (Bestpreis).
+            title: Stromspeicher
+        - action: persistent_notification.create
+          metadata: {}
+          data:
+            message: SAX-Speicher günstig laden (Bestpreis).
+            title: Stromspeicher

@@ -993,45 +993,6 @@
       - condition: trigger
         id:
         - Charging-condition
-      - condition: switch.is_off
-        target:
-          entity_id: switch.sax_bms_grid_charging_switch
-        options:
-          behavior: any
-          for:
-            hours: 0
-            minutes: 1
-            seconds: 0
-      - condition: and
-        conditions:
-        - condition: state
-          entity_id: binary_sensor.berthome_bestpreis_zeitraum
-          state:
-          - 'on'
-        - condition: template
-          value_template: "{{  state_attr('binary_sensor.berthome_bestpreis_zeitraum',\n
-            \         'volatility') == 'low' }}"
-          alias: ' volatility == low (green)  ( moderate == blue, high == orange,
-            very_high == red)'
-        alias: Strom Bestpreis
-      - condition: numeric_state
-        entity_id: sensor.sax_bms_combined_soc
-        below: 60
-      - condition: numeric_state
-        entity_id: sensor.berthome_stunden_preis_aktuell
-        below: input_number.strompreis_batterie_laden
-      sequence:
-      - action: switch.turn_on
-        metadata: {}
-        target:
-          entity_id: switch.sax_bms_grid_charging_switch
-        data: {}
-        enabled: false
-      alias: Strompreis günstig (Laden Starten)
-    - conditions:
-      - condition: trigger
-        id:
-        - Charging-condition
       - condition: switch.is_on
         target:
           entity_id: switch.sax_bms_grid_charging_switch
@@ -1104,11 +1065,13 @@
         data:
           message: SAX-Speicher günstig laden (Bestpreis).
           title: Stromspeicher
+        enabled: false
       - action: persistent_notification.create
         metadata: {}
         data:
           message: SAX-Speicher günstig laden (Bestpreis).
           title: Stromspeicher
+        enabled: true
       alias: Strompreis günstig (Nachricht)
   mode: single
 - id: '1728049706106'
@@ -1919,7 +1882,7 @@
         datetime: '{{ result.window.start }}'
       action: input_datetime.set_datetime
     - data:
-        title: "\U0001F37D️ Batterie Landen Plan"
+        title: "\U0001F50C  Batterie Landen Plan"
         message: 'Start at {{ result.window.start | as_datetime | as_local | as_timestamp
           | timestamp_custom(''%H:%M'') }}. Ø Preis: {{ result.window.price_mean |
           round(1) }} {{ result.price_unit }}
